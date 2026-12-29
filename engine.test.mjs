@@ -155,3 +155,31 @@ test('invalid calendar deadlines do not discard tasks', () => {
 
     assert.equal(result.sessions.length, 1);
 });
+
+test('custom session breaks affect offsets', () => {
+    const result = schedule([
+        {id: 'a', title: 'Math', minutes: 60}
+    ], {
+        ...prefs,
+        breakMinutes: 5
+    }, date);
+
+    assert.deepEqual(
+        result.sessions.map(session => session.offset),
+        [0, 30, 60]
+    );
+});
+
+test('zero-minute breaks are supported', () => {
+    const result = schedule([
+        {id: 'a', title: 'Physics', minutes: 60}
+    ], {
+        ...prefs,
+        breakMinutes: 0
+    }, date);
+
+    assert.deepEqual(
+        result.sessions.map(session => session.offset),
+        [0, 25, 50]
+    );
+});

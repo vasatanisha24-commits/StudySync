@@ -63,6 +63,14 @@ export function schedule(tasks, prefs, today = new Date()) {
         finiteNumber(prefs.session, 50) || 50
     );
 
+    const breakMinutes = Math.min(
+        60,
+        Math.max(
+            0,
+            Math.round(finiteNumber(prefs.breakMinutes ?? 10, 10))
+        )
+    );
+
     for (let i = 0; i < days; i++) {
         const currentDate = new Date(today);
         currentDate.setDate(currentDate.getDate() + i);
@@ -129,7 +137,7 @@ export function schedule(tasks, prefs, today = new Date()) {
 
             task.left -= minutes;
             capacity -= minutes;
-            offset += minutes + 10;
+            offset += minutes + breakMinutes;
         }
     }
 
@@ -160,6 +168,7 @@ export function nextReview(card, known, now = new Date()) {
         due: day(date)
     };
 }
+
 
 
 
