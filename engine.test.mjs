@@ -194,3 +194,53 @@ test('review intervals use whole days', () => {
     assert.equal(result.interval, 2);
     assert.equal(result.due, '2026-12-16');
 });
+
+test('scheduled and remaining minutes conserve original workload', () => {
+    const tasks = [
+        {id: 'a', title: 'Math', minutes: 65},
+        {id: 'b', title: 'Physics', minutes: 80}
+    ];
+
+    const result = schedule(
+        tasks,
+        {...prefs, days: 2},
+        date
+    );
+
+    const scheduled = result.sessions.reduce(
+        (sum, item) => sum + item.minutes,
+        0
+    );
+
+    const remaining = result.remaining.reduce(
+        (sum, item) => sum + item.minutes,
+        0
+    );
+
+    assert.equal(scheduled, 120);
+    assert.equal(remaining, 25);
+    assert.equal(scheduled + remaining, 145);
+});
+
+test('planning horizon never exceeds ninety days', () => {
+    const result = schedule([
+        {
+            id: 'a',
+            title: 'Large task',
+            minutes: 100000
+        }
+    ], {
+        days: 1000,
+        hours: 1,
+        session: 60,
+        weekends: true
+    }, date);
+
+    assert.equal(result.sessions.length, 90);
+
+    const dates = new Set(
+        result.sessions.map(session => session.date)
+    );
+
+    assert.equal(dates.size, 90);
+});

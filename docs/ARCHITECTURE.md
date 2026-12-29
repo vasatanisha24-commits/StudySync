@@ -42,7 +42,7 @@ each available study session.
 - Individual sessions respect the configured duration.
 - Original task objects are not modified.
 - The planning horizon is limited to 90 days.
-- Session offsets include a ten-minute break.
+- Session offsets include a configurable break, defaulting to ten minutes.
 
 Breaks are represented in session offsets and are
 not deducted from the study-minute capacity.
@@ -79,3 +79,14 @@ Unsuccessful reviews reset the interval to one day.
 - Offline study planning
 - Collaborative study groups
 - Personalized revision recommendations
+
+
+## Calendar and Scheduling Consistency
+
+- Deadline urgency uses whole calendar days.
+- Invalid calendar deadlines are treated as unspecified.
+- Daily study allocation cannot exceed 24 hours.
+- Break duration is configurable from 0 to 60 minutes.
+- Breaks are represented in offsets, outside study-minute capacity.
+- Flashcard review intervals use whole calendar days.
+- Scheduled and remaining minutes are verified against the original workload.
