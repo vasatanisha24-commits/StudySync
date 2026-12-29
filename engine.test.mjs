@@ -183,3 +183,14 @@ test('zero-minute breaks are supported', () => {
         [0, 25, 50]
     );
 });
+
+test('review intervals use whole days', () => {
+    const result = nextReview(
+        {interval: 1.25},
+        true,
+        date
+    );
+
+    assert.equal(result.interval, 2);
+    assert.equal(result.due, '2026-12-16');
+});

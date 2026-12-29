@@ -156,7 +156,7 @@ export function nextReview(card, known, now = new Date()) {
     const previousInterval = finiteNumber(card.interval);
 
     const interval = known
-        ? Math.min(60, Math.max(1, previousInterval * 2))
+        ? Math.min(60, Math.max(1, Math.floor(previousInterval * 2)))
         : 1;
 
     const date = new Date(now);
@@ -168,6 +168,7 @@ export function nextReview(card, known, now = new Date()) {
         due: day(date)
     };
 }
+
 
 
 
