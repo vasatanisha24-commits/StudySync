@@ -1,1 +1,56 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {schedule,nextReview} from './engine.mjs';const date=new Date(2026,11,14,9);const prefs={days:3,hours:1,session:25,weekends:true};test('capacity, deadline and remaining work',()=>{let r=schedule([{id:'a',title:'A',minutes:100,deadline:'2026-12-14',difficulty:5}],prefs,date);assert.equal(r.sessions.reduce((s,x)=>s+x.minutes,0),60);assert.equal(r.remaining[0].minutes,40);assert.ok(r.sessions.every(x=>x.minutes<=25))});test('completed tasks excluded',()=>assert.equal(schedule([{id:'a',status:'done',minutes:50}],prefs,date).sessions.length,0));test('weekend exclusion',()=>assert.equal(schedule([{id:'a',minutes:60}],{...prefs,days:1,weekends:false},new Date(2026,11,19)).sessions.length,0));test('spaced repetition',()=>{assert.equal(nextReview({interval:4},true,date).interval,8);assert.equal(nextReview({interval:4},false,date).interval,1)});
+
+test('empty task list produces no sessions', () => {
+    const result = schedule([], prefs, date);
+    assert.deepEqual(result.sessions, []);
+    assert.deepEqual(result.remaining, []);
+});
+
+test('zero-minute tasks are ignored', () => {
+    const result = schedule([
+        {id: 'a', title: 'Empty task', minutes: 0}
+    ], prefs, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining.length, 0);
+});
+
+test('expired tasks remain unscheduled', () => {
+    const result = schedule([
+        {
+            id: 'a',
+            title: 'Expired task',
+            minutes: 45,
+            deadline: '2026-12-13'
+        }
+    ], prefs, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining[0].minutes, 45);
+});
+
+test('scheduler does not mutate original tasks', () => {
+    const tasks = [
+        {id: 'a', title: 'Mathematics', minutes: 90}
+    ];
+
+    const original = structuredClone(tasks);
+
+    schedule(tasks, prefs, date);
+
+    assert.deepEqual(tasks, original);
+});
+
+test('review interval is capped at sixty days', () => {
+    const result = nextReview({interval: 40}, true, date);
+    assert.equal(result.interval, 60);
+});
+
+test('zero daily capacity produces no sessions', () => {
+    const result = schedule([
+        {id: 'a', title: 'Physics', minutes: 60}
+    ], {...prefs, hours: 0}, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining[0].minutes, 60);
+});
