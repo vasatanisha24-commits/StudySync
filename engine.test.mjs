@@ -54,3 +54,29 @@ test('zero daily capacity produces no sessions', () => {
     assert.equal(result.sessions.length, 0);
     assert.equal(result.remaining[0].minutes, 60);
 });
+
+test('non-finite task duration is ignored', () => {
+    const result = schedule([
+        {id: 'a', title: 'Invalid duration', minutes: Infinity}
+    ], prefs, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining.length, 0);
+});
+
+test('invalid daily study hours are handled safely', () => {
+    const result = schedule([
+        {id: 'a', title: 'Physics', minutes: 60}
+    ], {...prefs, hours: 'invalid'}, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining[0].minutes, 60);
+});
+
+test('invalid review interval falls back safely', () => {
+    const result = nextReview(
+        {interval: 'invalid'}, true, date
+    );
+
+    assert.equal(result.interval, 1);
+});

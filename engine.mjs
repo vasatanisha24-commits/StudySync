@@ -1,7 +1,130 @@
-export const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-export function schedule(tasks, prefs, today=new Date()){
- const pending=tasks.filter(t=>t.status!=='done').map(t=>({...t,left:Math.max(0,Number(t.minutes)||0)})); const sessions=[]; const days=Math.min(90,Math.max(1,Number(prefs.days)||14));
- for(let i=0;i<days;i++){let d=new Date(today);d.setDate(d.getDate()+i);if(!prefs.weekends&&[0,6].includes(d.getDay()))continue;let date=day(d), capacity=Math.max(0,Number(prefs.hours)*60),offset=0;while(capacity>0){let eligible=pending.filter(t=>t.left>0&&(!t.deadline||t.deadline>=date));if(!eligible.length)break;const score=t=>{let delta=t.deadline?Math.max(0,(new Date(t.deadline+'T00:00:00')-d)/86400000):30;return 60/(1+delta)+Number(t.difficulty||3)*5+Math.min(t.left/60,10)};eligible.sort((a,b)=>score(b)-score(a));let t=eligible[0],minutes=Math.min(t.left,capacity,Math.max(1,Number(prefs.session)||50));sessions.push({taskId:t.id,title:t.title,date,minutes,offset});t.left-=minutes;capacity-=minutes;offset+=minutes+10;}}
- return {sessions,remaining:pending.filter(t=>t.left>0).map(t=>({title:t.title,minutes:t.left}))};
+export const day = (d = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function finiteNumber(value, fallback = 0) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
 }
-export function nextReview(card,known,now=new Date()){let interval=known?Math.min(60,Math.max(1,(card.interval||0)*2)):1;let d=new Date(now);d.setDate(d.getDate()+interval);return {...card,interval,due:day(d)};}
+
+export function schedule(tasks, prefs, today = new Date()) {
+    const pending = tasks
+        .filter(task => task.status !== 'done')
+        .map(task => ({
+            ...task,
+            left: Math.max(0, finiteNumber(task.minutes))
+        }));
+
+    const sessions = [];
+
+    const days = Math.min(
+        90,
+        Math.max(1, Math.ceil(finiteNumber(prefs.days, 14) || 14))
+    );
+
+    const dailyCapacity = Math.max(
+        0,
+        finiteNumber(prefs.hours) * 60
+    );
+
+    const sessionLimit = Math.max(
+        1,
+        finiteNumber(prefs.session, 50) || 50
+    );
+
+    for (let i = 0; i < days; i++) {
+        const currentDate = new Date(today);
+        currentDate.setDate(currentDate.getDate() + i);
+
+        if (
+            !prefs.weekends &&
+            [0, 6].includes(currentDate.getDay())
+        ) {
+            continue;
+        }
+
+        const date = day(currentDate);
+        let capacity = dailyCapacity;
+        let offset = 0;
+
+        while (capacity > 0) {
+            const eligible = pending.filter(task =>
+                task.left > 0 &&
+                (!task.deadline || task.deadline >= date)
+            );
+
+            if (!eligible.length) break;
+
+            const score = task => {
+                const difference = task.deadline
+                    ? (new Date(task.deadline + 'T00:00:00') -
+                        currentDate) / 86400000
+                    : 30;
+
+                const delta = Math.max(
+                    0,
+                    finiteNumber(difference, 30)
+                );
+
+                const difficulty = finiteNumber(
+                    task.difficulty || 3,
+                    3
+                );
+
+                return (
+                    60 / (1 + delta) +
+                    difficulty * 5 +
+                    Math.min(task.left / 60, 10)
+                );
+            };
+
+            eligible.sort((a, b) => score(b) - score(a));
+
+            const task = eligible[0];
+
+            const minutes = Math.min(
+                task.left,
+                capacity,
+                sessionLimit
+            );
+
+            sessions.push({
+                taskId: task.id,
+                title: task.title,
+                date,
+                minutes,
+                offset
+            });
+
+            task.left -= minutes;
+            capacity -= minutes;
+            offset += minutes + 10;
+        }
+    }
+
+    return {
+        sessions,
+        remaining: pending
+            .filter(task => task.left > 0)
+            .map(task => ({
+                title: task.title,
+                minutes: task.left
+            }))
+    };
+}
+
+export function nextReview(card, known, now = new Date()) {
+    const previousInterval = finiteNumber(card.interval);
+
+    const interval = known
+        ? Math.min(60, Math.max(1, previousInterval * 2))
+        : 1;
+
+    const date = new Date(now);
+    date.setDate(date.getDate() + interval);
+
+    return {
+        ...card,
+        interval,
+        due: day(date)
+    };
+}
