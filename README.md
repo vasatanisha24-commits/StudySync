@@ -100,7 +100,7 @@ StudySync/
 ├── engine.test.mjs
 ├── firestore.rules
 ├── index.html
-├── styles.css
+├── style.css
 ├── package.json
 ├── vite.config.js
 ├── vercel.json
@@ -189,7 +189,7 @@ npm test
 
 - Persistent per-user AI usage limits.
 - AI-generated personalized revision plans.
-- Spaced repetition algorithms.
+- Advanced spaced repetition scheduling and review analytics.
 - Collaborative study groups.
 - Advanced learning analytics.
 - Progressive Web App support.
@@ -210,3 +210,11 @@ Built with a focus on practical learning, usability and real-world application d
 ## ⭐ Support
 
 If you find this project useful, consider starring the repository or sharing your feedback.
+
+
+## Technical Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- Automated scheduling and review tests: `npm test`
+- Production build verification: `npm run build`
+- CI workflows: `.github/workflows/ci.yml`
