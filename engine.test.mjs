@@ -112,3 +112,46 @@ test('negative study hours produce no sessions', () => {
     assert.equal(result.sessions.length, 0);
     assert.equal(result.remaining[0].minutes, 60);
 });
+
+test('deadline priorities remain consistent throughout the day', () => {
+    const tasks = [
+        {
+            id: 'tomorrow',
+            title: 'Tomorrow task',
+            minutes: 30,
+            deadline: '2026-12-15',
+            difficulty: 5
+        },
+        {
+            id: 'today',
+            title: 'Today task',
+            minutes: 30,
+            deadline: '2026-12-14',
+            difficulty: 1
+        }
+    ];
+
+    const morning = schedule(
+        tasks, prefs, new Date(2026, 11, 14, 0)
+    );
+
+    const evening = schedule(
+        tasks, prefs, new Date(2026, 11, 14, 23, 30)
+    );
+
+    assert.equal(morning.sessions[0].taskId, 'today');
+    assert.equal(evening.sessions[0].taskId, 'today');
+});
+
+test('invalid calendar deadlines do not discard tasks', () => {
+    const result = schedule([
+        {
+            id: 'a',
+            title: 'Invalid deadline',
+            minutes: 25,
+            deadline: '2026-02-30'
+        }
+    ], prefs, date);
+
+    assert.equal(result.sessions.length, 1);
+});

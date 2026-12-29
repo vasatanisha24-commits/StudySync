@@ -6,11 +6,43 @@ function finiteNumber(value, fallback = 0) {
     return Number.isFinite(number) ? number : fallback;
 }
 
+function calendarDayNumber(value) {
+    if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        return null;
+    }
+
+    const timestamp = Date.parse(
+        value + 'T00:00:00Z'
+    );
+
+    if (!Number.isFinite(timestamp)) {
+        return null;
+    }
+
+    if (
+        new Date(timestamp).toISOString().slice(0, 10) !== value
+    ) {
+        return null;
+    }
+
+    return timestamp / 86400000;
+}
+
+function normalizeDeadline(value) {
+    return calendarDayNumber(value) === null
+        ? null
+        : value;
+}
+
 export function schedule(tasks, prefs, today = new Date()) {
     const pending = tasks
         .filter(task => task.status !== 'done')
         .map(task => ({
             ...task,
+            deadline: normalizeDeadline(task.deadline),
             left: Math.max(0, finiteNumber(task.minutes))
         }));
 
@@ -56,8 +88,8 @@ export function schedule(tasks, prefs, today = new Date()) {
 
             const score = task => {
                 const difference = task.deadline
-                    ? (new Date(task.deadline + 'T00:00:00') -
-                        currentDate) / 86400000
+                    ? calendarDayNumber(task.deadline) -
+                        calendarDayNumber(date)
                     : 30;
 
                 const delta = Math.max(
@@ -128,5 +160,6 @@ export function nextReview(card, known, now = new Date()) {
         due: day(date)
     };
 }
+
 
 
