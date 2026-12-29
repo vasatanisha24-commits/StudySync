@@ -80,3 +80,35 @@ test('invalid review interval falls back safely', () => {
 
     assert.equal(result.interval, 1);
 });
+
+test('daily study hours cannot exceed calendar capacity', () => {
+    const result = schedule([
+        {
+            id: 'a',
+            title: 'Large task',
+            minutes: 2000
+        }
+    ], {
+        ...prefs,
+        days: 1,
+        hours: 1000000,
+        session: 60
+    }, date);
+
+    const allocated = result.sessions.reduce(
+        (total, session) => total + session.minutes,
+        0
+    );
+
+    assert.equal(allocated, 1440);
+    assert.equal(result.remaining[0].minutes, 560);
+});
+
+test('negative study hours produce no sessions', () => {
+    const result = schedule([
+        {id: 'a', title: 'Physics', minutes: 60}
+    ], {...prefs, hours: -5}, date);
+
+    assert.equal(result.sessions.length, 0);
+    assert.equal(result.remaining[0].minutes, 60);
+});

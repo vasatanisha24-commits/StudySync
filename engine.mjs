@@ -23,7 +23,7 @@ export function schedule(tasks, prefs, today = new Date()) {
 
     const dailyCapacity = Math.max(
         0,
-        finiteNumber(prefs.hours) * 60
+        Math.min(24, Math.max(0, finiteNumber(prefs.hours))) * 60
     );
 
     const sessionLimit = Math.max(
@@ -128,3 +128,4 @@ export function nextReview(card, known, now = new Date()) {
         due: day(date)
     };
 }
+
